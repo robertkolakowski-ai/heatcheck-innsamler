@@ -1,0 +1,62 @@
+name: Hold i live — hindre at GitHub slår av de planlagte jobbene
+
+# ── HVORFOR DENNE JOBBEN FINNES ──────────────────────────────────────────────
+#
+# GitHub slår av planlagte arbeidsflyter i et OFFENTLIG repo når repoet har
+# stått 60 dager uten aktivitet. Tilstanden blir `disabled_inactivity`, og da
+# stopper ikke bare cron: en `workflow_dispatch` fra pirkingen i det private
+# repoet blir også avvist. Repoet ser grønt ut — det kjører bare ingenting.
+#
+# Det skjedde 2. desember 2026. Siste commit her var 3. oktober, nøyaktig 60
+# dager før. Snapshot-loggen stoppet etter kjøringen 10:31 UTC, observasjonene
+# og prishistorikken samme døgn. Ingen rader kom inn i basen før eieren slo
+# jobbene på igjen 21. desember kl. 09:39 UTC. Nitten døgn med prognoser og
+# priser per modell er borte fra basen; de kan ikke hentes inn igjen.
+#
+# ── HVA DEN GJØR ─────────────────────────────────────────────────────────────
+#
+# Én gang i uka slår den på hver arbeidsflyt i repoet, seg selv inkludert, med
+# GitHubs eget API (`PUT …/actions/workflows/{id}/enable`). Det er samme grep
+# som `gautamkrishnar/keepalive-workflow` bruker i API-modus. Den committer
+# ingenting, så historikken får ingen støy.
+#
+# Kjører den ukentlig, rekker den åtte forsøk innenfor hvert 60-dagersvindu.
+# Faller den likevel ut, fanges det i det private repoet: prosessrapporten
+# leser tilstanden til hver innsamler-jobb og blir rød på `disabled_*`.
+#
+# Offentlig repo: minuttene er gratis.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"   # mandag 04:17 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: hold-i-live
+  cancel-in-progress: false
+
+jobs:
+  hold-i-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Slå på alle arbeidsflytene
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          feilet=0
+          while IFS=$'\t' read -r id sti tilstand; do
+            if gh api -X PUT "repos/$REPO/actions/workflows/$id/enable" >/dev/null; then
+              echo "✓ $sti (var: $tilstand)"
+            else
+              echo "::error::Fikk ikke slått på $sti (var: $tilstand)"
+              feilet=1
+            fi
+          done < <(gh api "repos/$REPO/actions/workflows?per_page=100" \
+                     --jq '.workflows[] | [.id, .path, .state] | @tsv')
+          exit "$feilet"
