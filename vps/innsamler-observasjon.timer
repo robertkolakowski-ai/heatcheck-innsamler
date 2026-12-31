@@ -1,0 +1,15 @@
+# Hvert femte minutt kl. 08–20 London-tid, og én gang i timen ellers.
+# Minutt :02 må være med: runden i minutt 0–4 spør begge kildene, se
+# kryssrunde() i runtime/observasjon-logg.ts.
+# Persistent=false: en runde som ble borte kan ikke tas igjen i ettertid.
+[Unit]
+Description=Innsamler: observasjoner hvert 5. minutt på dagtid
+
+[Timer]
+OnCalendar=*-*-* 08..20:02/5:00 Europe/London
+OnCalendar=*-*-* *:02:00 UTC
+AccuracySec=15s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

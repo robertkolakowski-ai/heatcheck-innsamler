@@ -265,7 +265,11 @@ async function main(): Promise<void> {
     }
   }
 
-  const opt: HentOpsjoner = { fetcher: fetch, nåMs, forsøk: 3, timeoutMs: 20_000 };
+  const opt: HentOpsjoner = {
+    fetcher: fetch, nåMs, forsøk: 3, timeoutMs: 20_000,
+    // Uten denne sier loggen bare at rader mangler, ikke hvorfor.
+    logg: (m) => console.log(`[snapshots] ${m}`),
+  };
 
   const runder: Runde[] = [];
   for (let i = 0; i < dager; i++) {
@@ -290,6 +294,13 @@ async function main(): Promise<void> {
   if (feilet) {
     console.log(`[snapshots] feilet: ` +
       notater.filter((n) => n.marked === "feil").map((n) => `${n.by}/${n.type}`).join(", "));
+  }
+
+  // 31. desember 2026 ble fire runder grønne med 0 prognoser. Prisene skrives
+  // likevel under, men runden skal være rød: prognosene kan ikke hentes senere.
+  if (!prognoser.length) {
+    console.error("[snapshots] INGEN prognoser denne runden — Open-Meteo svarte ikke med data.");
+    process.exitCode = 1;
   }
 
   if (tørr) {

@@ -1,0 +1,19 @@
+# Henter siste main til /opt/innsamler. Kjører som innsamler, ikke root.
+[Unit]
+Description=Innsamler: hent siste main
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=innsamler
+Group=innsamler
+WorkingDirectory=/opt/innsamler
+ExecStart=/usr/bin/git fetch --quiet origin main
+ExecStart=/usr/bin/git reset --hard --quiet origin/main
+TimeoutStartSec=2min
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/innsamler
+ProtectHome=true
+PrivateTmp=true

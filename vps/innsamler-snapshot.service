@@ -1,0 +1,23 @@
+# Én snapshot-runde for alle byer. Startes av innsamler-snapshot.timer.
+#
+# Samme kommando som .github/workflows/snapshot-logg.yml. --bare-base må stå:
+# /opt/innsamler er skrivebeskyttet for tjenesten, og radene hører bare i basen.
+[Unit]
+Description=Innsamler: snapshots (prognoser og priser)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=innsamler
+Group=innsamler
+WorkingDirectory=/opt/innsamler
+EnvironmentFile=/etc/innsamler.env
+ExecStart=/usr/bin/node --experimental-strip-types runtime/snapshot-logg.ts --dager 2 --bare-base
+# Svarer ikke Open-Meteo, tar runden ca. 45 min, og prisene skrives først til slutt.
+TimeoutStartSec=55min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=256M
