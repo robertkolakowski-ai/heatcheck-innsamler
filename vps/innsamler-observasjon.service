@@ -1,0 +1,23 @@
+# Én runde med METAR for oppgjørsstasjonen. Startes av innsamler-observasjon.timer.
+#
+# Samme kommando som .github/workflows/observasjon.yml. Går begge samtidig, gjør
+# det ingenting: basen har en uniknøkkel per rapport.
+[Unit]
+Description=Innsamler: observasjoner (METAR)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=innsamler
+Group=innsamler
+WorkingDirectory=/opt/innsamler
+EnvironmentFile=/etc/innsamler.env
+ExecStart=/usr/bin/node --experimental-strip-types runtime/observasjon-logg.ts
+# Kortere enn avstanden mellom rundene, så en treg kilde ikke spiser den neste.
+TimeoutStartSec=4min
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+MemoryMax=256M
