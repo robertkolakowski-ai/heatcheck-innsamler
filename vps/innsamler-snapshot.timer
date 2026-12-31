@@ -1,0 +1,12 @@
+# Én gang i timen, på :52. Reserven på GitHub går på :22, så rundene fordeler
+# seg jevnt. Persistent=false: en tapt runde kan ikke tas igjen i ettertid.
+[Unit]
+Description=Innsamler: snapshots én gang i timen
+
+[Timer]
+OnCalendar=*:52
+AccuracySec=15s
+Persistent=false
+
+[Install]
+WantedBy=timers.target

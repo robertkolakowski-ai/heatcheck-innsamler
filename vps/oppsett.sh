@@ -38,5 +38,5 @@ fi
 
 install -m 644 "$KILDE"/innsamler-*.service "$KILDE"/innsamler-*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now innsamler-oppdater.timer innsamler-observasjon.timer
+systemctl enable --now innsamler-oppdater.timer innsamler-observasjon.timer innsamler-snapshot.timer
 systemctl list-timers 'innsamler-*' --no-pager
