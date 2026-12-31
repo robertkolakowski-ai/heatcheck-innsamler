@@ -76,9 +76,9 @@ const AWC = "https://aviationweather.gov/api/data/metar";
  * Egen brukeragent mot AWC, ikke nettleser-UA-en i `hent.ts`.
  *
  * AWCs API-dokumentasjon ber om en egendefinert brukeragent, så det
- * automatiske filteret deres ikke stopper gyldig trafikk. Fra 8. november 2026
- * (mellom 13 og 15 UTC) svarte AWC 403 på hvert kall som utga seg for å være
- * Chrome, uten at noe var endret her.
+ * automatiske filteret deres ikke stopper gyldig trafikk. Med nettleser-UA-en
+ * kom 403 av og til fra senest 7. november 2026, og i alle undersøkte
+ * kjøringer etter 8. november kl. 14 UTC, uten at noe var endret her.
  */
 export const UA_AWC = "metar-innsamler/1.0";
 
