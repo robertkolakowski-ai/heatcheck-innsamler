@@ -71,6 +71,17 @@ export interface Avlesning {
 /* ── URL-ene ────────────────────────────────────────────────────────────── */
 
 const AWC = "https://aviationweather.gov/api/data/metar";
+
+/**
+ * Egen brukeragent mot AWC, ikke nettleser-UA-en i `hent.ts`.
+ *
+ * AWCs API-dokumentasjon ber om en egendefinert brukeragent, så det
+ * automatiske filteret deres ikke stopper gyldig trafikk. Fra 8. november 2026
+ * (mellom 13 og 15 UTC) svarte AWC 403 på hvert kall som utga seg for å være
+ * Chrome, uten at noe var endret her.
+ */
+export const UA_AWC = "metar-innsamler/1.0";
+
 const IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py";
 
 export function urlAwc(icao: string, timer: number): string {
@@ -207,7 +218,7 @@ export async function hentFra(
   vinduTimer = VINDU_TIMER,
 ): Promise<Avlesning> {
   if (kilde === "awc") {
-    const r = await hentJson(urlAwc(icao, vinduTimer), opt, (d) => lesAwc(d, opt.nåMs).length === 0);
+    const r = await hentJson(urlAwc(icao, vinduTimer), { ...opt, brukeragent: UA_AWC }, (d) => lesAwc(d, opt.nåMs).length === 0);
     return {
       kilde, icao, svar: r,
       observasjoner: r.utfall === "ok" ? lesAwc(r.data, opt.nåMs) : [],

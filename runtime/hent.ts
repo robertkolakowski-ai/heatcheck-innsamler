@@ -46,6 +46,8 @@ export interface HentOpsjoner {
   /** Ventefunksjon. Byttes ut i test så ingen venter på ekte millisekunder. */
   readonly sov?: (ms: number) => Promise<void>;
   readonly logg?: (melding: string) => void;
+  /** Overstyrer `UA` for tjenester som vil ha en klient som sier hva den er. */
+  readonly brukeragent?: string;
 }
 
 /**
@@ -197,7 +199,7 @@ async function hentMed(
     let retryAfter: string | null = null;
     try {
       const r = await opt.fetcher(url, {
-        headers: { "User-Agent": UA, Accept: leser.accept },
+        headers: { "User-Agent": opt.brukeragent ?? UA, Accept: leser.accept },
         signal: AbortSignal.timeout(timeoutMs),
       });
       status = r.status;
